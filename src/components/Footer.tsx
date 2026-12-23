@@ -104,6 +104,16 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/journal" className="transition hover:text-neutral-950">
+                    Journal
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/admin" className="transition hover:text-neutral-950">
+                    Owner Dashboard
+                  </Link>
+                </li>
+                <li>
                   <Link href="/contact" className="transition hover:text-neutral-950">
                     Visit &amp; Contact
                   </Link>

@@ -1,12 +1,14 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { readCollection, writeCollection } from "./storage";
+import { appendToCollection, readCollection, writeCollection } from "./storage";
 import type { PublicUser, SessionRecord, UserRecord } from "./types";
 
 export const SESSION_COOKIE_NAME = "pawhaus_session";
 export const USERS_FILE = "users.json";
 export const SESSIONS_FILE = "sessions.json";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 14; // 14 days
+
+export const DEFAULT_OWNER_EMAIL = "admin@pawhaus.in";
 
 export function hashPassword(password: string): { salt: string; hash: string } {
   const salt = randomBytes(16).toString("hex");
@@ -27,7 +29,38 @@ export function verifyPassword(
 
 export function toPublicUser(user: UserRecord): PublicUser {
   const { passwordHash: _ph, passwordSalt: _ps, ...publicFields } = user;
-  return publicFields;
+  return {
+    ...publicFields,
+    role: publicFields.role ?? "user",
+  };
+}
+
+export async function ensureOwnerAccount(): Promise<UserRecord[]> {
+  const users = await readCollection<UserRecord>(USERS_FILE);
+  if (users.some((u) => u.role === "admin")) {
+    return users;
+  }
+
+  const { salt, hash } = hashPassword("pawhaus123");
+  const now = new Date().toISOString();
+  const owner: UserRecord = {
+    id: "USR-OWNER-001",
+    name: "Neha Kapoor",
+    email: DEFAULT_OWNER_EMAIL,
+    phone: "+91 22 4012 8890",
+    address: "16th Road, Pali Hill, Bandra West",
+    city: "Mumbai",
+    pinCode: "400050",
+    role: "admin",
+    paymentMode: "UPI",
+    upiId: "pawhaus.india@icici",
+    passwordHash: hash,
+    passwordSalt: salt,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  return appendToCollection(USERS_FILE, owner);
 }
 
 export async function createSession(userId: string): Promise<SessionRecord> {
@@ -95,6 +128,14 @@ export async function getCurrentUser(): Promise<UserRecord | null> {
     return null;
   }
 
-  const users = await readCollection<UserRecord>(USERS_FILE);
-  return users.find((u) => u.id === session.userId) ?? null;
+  const users = await ensureOwnerAccount();
+  const found = users.find((u) => u.id === session.userId);
+  if (!found) return null;
+  return { ...found, role: found.role ?? "user" };
+}
+
+export async function requireAdmin(): Promise<UserRecord | null> {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") return null;
+  return user;
 }

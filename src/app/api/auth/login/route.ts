@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  USERS_FILE,
   createSession,
+  ensureOwnerAccount,
   setSessionCookie,
   toPublicUser,
   verifyPassword,
 } from "@/lib/auth";
-import { readCollection } from "@/lib/storage";
-import type { UserRecord } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
   try {
@@ -23,7 +21,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const users = await readCollection<UserRecord>(USERS_FILE);
+    const users = await ensureOwnerAccount();
     const user = users.find((u) => u.email === email);
 
     if (!user || !verifyPassword(password, user.passwordSalt, user.passwordHash)) {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PRODUCTS } from "@/lib/data";
+import { getProducts } from "@/lib/catalog";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   const sort = searchParams.get("sort") ?? "featured";
   const featured = searchParams.get("featured");
 
-  let results = [...PRODUCTS];
+  let results = [...(await getProducts())];
 
   if (category !== "all") {
     results = results.filter((p) => p.category === category);

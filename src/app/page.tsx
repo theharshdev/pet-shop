@@ -12,15 +12,18 @@ import {
 import {
   CATEGORIES,
   COMPANION_PETS,
-  PRODUCTS,
   SERVICE_PACKAGES,
   TESTIMONIALS,
 } from "@/lib/data";
+import { getProducts } from "@/lib/catalog";
 import { formatINR } from "@/lib/format";
 import { ProductCard } from "@/components/ProductCard";
 
-export default function HomePage() {
-  const featuredProducts = PRODUCTS.filter((p) => p.featured).slice(0, 6);
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const products = await getProducts();
+  const featuredProducts = products.filter((p) => p.featured).slice(0, 6);
   const featuredPets = [
     COMPANION_PETS.find((p) => p.species === "dogs")!,
     COMPANION_PETS.find((p) => p.species === "cats")!,
@@ -201,7 +204,7 @@ export default function HomePage() {
               href="/shop"
               className="inline-flex items-center gap-2.5 rounded-full bg-neutral-950 px-9 py-4 text-sm font-medium text-white transition hover:bg-neutral-800"
             >
-              Browse All 15 Provisions
+              Browse All {products.length} Provisions
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

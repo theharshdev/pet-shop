@@ -7,6 +7,15 @@ export type ProductType =
   | "accessories"
   | "grooming";
 
+export type UserRole = "user" | "admin";
+
+export type OrderStatus =
+  | "Confirmed"
+  | "Packed"
+  | "Shipped"
+  | "Delivered"
+  | "Cancelled";
+
 export interface Product {
   id: string;
   slug: string;
@@ -28,6 +37,21 @@ export interface Product {
   materialsOrIngredients: string;
   careInstructions: string;
   dimensions: string;
+}
+
+export interface JournalPost {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  category: PetCategory | "general";
+  author: string;
+  coverImage: string;
+  readTime: string;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CompanionPet {
@@ -76,6 +100,7 @@ export interface UserRecord {
   address: string;
   city: string;
   pinCode: string;
+  role: UserRole;
   paymentMode: "UPI";
   upiId?: string;
   passwordHash: string;
@@ -114,7 +139,7 @@ export interface OrderRecord {
   shipping: number;
   total: number;
   promoCode?: string;
-  status: "Confirmed";
+  status: OrderStatus;
 }
 
 export interface AppointmentRecord {
@@ -130,7 +155,7 @@ export interface AppointmentRecord {
   preferredDate: string;
   preferredTime: string;
   notes?: string;
-  status: "Scheduled";
+  status: "Scheduled" | "Completed" | "Cancelled";
 }
 
 export interface InquiryRecord {
@@ -143,5 +168,10 @@ export interface InquiryRecord {
   petName?: string;
   subject: string;
   message: string;
-  status: "Received";
+  status: "Received" | "Replied" | "Resolved";
+}
+
+export interface NewsletterRecord {
+  email: string;
+  subscribedAt: string;
 }

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { Menu, Search, ShieldCheck, ShoppingBag, User, X } from "lucide-react";
 import { useAuth } from "./AuthContext";
 import { useCart } from "./CartContext";
 
@@ -14,7 +14,7 @@ const NAV_LINKS = [
   { label: "Hamsters", href: "/shop?category=hamsters" },
   { label: "Adopt", href: "/pets" },
   { label: "Services", href: "/services" },
-  { label: "About", href: "/about" },
+  { label: "Journal", href: "/journal" },
 ];
 
 export function Navbar() {
@@ -86,6 +86,20 @@ export function Navbar() {
             <Search className="h-[18px] w-[18px]" />
           </Link>
 
+          {user?.role === "admin" && (
+            <Link
+              href="/admin"
+              className={`hidden items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium transition sm:inline-flex ${
+                pathname.startsWith("/admin")
+                  ? "bg-neutral-950 text-white"
+                  : "bg-neutral-100 text-neutral-900 hover:bg-neutral-200"
+              }`}
+            >
+              <ShieldCheck className="h-4 w-4" />
+              <span>Owner</span>
+            </Link>
+          )}
+
           <Link
             href={user ? "/profile" : "/login"}
             className={`hidden items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium transition sm:inline-flex ${
@@ -126,6 +140,15 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
+            {user?.role === "admin" && (
+              <Link
+                href="/admin"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-2xl px-4 py-3 text-sm font-medium text-neutral-950 transition hover:bg-neutral-100"
+              >
+                Owner Dashboard
+              </Link>
+            )}
             <Link
               href={user ? "/profile" : "/login"}
               onClick={() => setMobileOpen(false)}

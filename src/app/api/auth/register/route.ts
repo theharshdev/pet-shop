@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   USERS_FILE,
   createSession,
+  ensureOwnerAccount,
   hashPassword,
   setSessionCookie,
   toPublicUser,
 } from "@/lib/auth";
-import { appendToCollection, readCollection } from "@/lib/storage";
+import { appendToCollection } from "@/lib/storage";
 import type { UserRecord } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const existing = await readCollection<UserRecord>(USERS_FILE);
+    const existing = await ensureOwnerAccount();
     if (existing.some((u) => u.email === email)) {
       return NextResponse.json(
         { error: "An account with this email already exists." },
@@ -62,6 +63,7 @@ export async function POST(req: NextRequest) {
       address,
       city,
       pinCode,
+      role: "user",
       paymentMode: "UPI",
       upiId: upiId || undefined,
       passwordHash: hash,

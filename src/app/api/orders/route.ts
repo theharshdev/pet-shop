@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { PRODUCTS } from "@/lib/data";
+import { getProducts } from "@/lib/catalog";
 import { FLAT_SHIPPING_FEE, FREE_SHIPPING_THRESHOLD } from "@/lib/format";
 import { appendToCollection, readCollection } from "@/lib/storage";
 import type { CartItem, OrderRecord } from "@/lib/types";
@@ -42,10 +42,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Re-price every line item server-side against the catalog
+    // Re-price every line item server-side against the live catalog
+    const catalog = await getProducts();
     const verifiedItems: CartItem[] = [];
     for (const item of rawItems) {
-      const product = PRODUCTS.find((p) => p.id === item.productId);
+      const product = catalog.find((p) => p.id === item.productId);
       if (!product) continue;
       const quantity = Math.max(1, Math.min(20, Math.floor(Number(item.quantity) || 1)));
       verifiedItems.push({
