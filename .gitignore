@@ -78,6 +78,9 @@ web_modules/
 .next
 out
 
+# Runtime JSON persistence (users, sessions, orders, inquiries)
+data/
+
 # Nuxt.js build / generate output
 .nuxt
 dist
